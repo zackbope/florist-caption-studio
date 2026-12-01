@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Florist Caption Studio</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#24402e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Captions">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, tender, working studio tool for a wedding florist
+   IDEA: a florist's order card pinned beside the bench: drop the photo, tick the boxes, get the copy
+   PICTURE: the drop tray holding the photo or video frames, large, at the top
+   COLOUR and TYPE: white ground, deep fern band, blush accent; DM Serif Display + Inter
+   LAYOUT: tray + options left, results right; stacks below 900px */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1612);--ink:light-dark(#18221b,#e8efe9);--mute:light-dark(#5b6a5f,#9fb0a4);
+--fern:light-dark(#24402e,#1b3124);--fernInk:#f3f7f2;--blush:light-dark(#e7a49c,#e7a49c);--blushSoft:light-dark(#fbeceA,#3a2624);
+--line:light-dark(#dfe6e0,#26342b);--card:light-dark(#f6f8f6,#152019);--field:light-dark(#ffffff,#0f1612)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"DM Serif Display",Georgia,serif;font-weight:400;margin:0;line-height:1.05;text-wrap:balance}
+.top{background:var(--fern);color:var(--fernInk);padding:calc(22px + env(safe-area-inset-top)) max(5vw,16px) 26px}
+.gate{max-width:420px;margin:clamp(24px,6vw,64px) auto;padding:0 16px}
+.gate h2{font-size:30px}.gate p{color:var(--mute)}
+.gate form{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.gate .err{color:#c0392b;font-size:14px;margin:0}
+.top h1{font-size:clamp(30px,4vw,44px)}
+.top p{margin:6px 0 0;opacity:.85;max-width:62ch}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,40px) max(5vw,16px);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(20px,3vw,40px);align-items:start}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.tray{border:2px dashed var(--line);border-radius:18px;background:var(--card);min-height:300px;display:grid;place-items:center;text-align:center;padding:20px;cursor:pointer;transition:border-color .2s,background .2s;position:relative}
+.tray.over{border-color:var(--blush);background:var(--blushSoft)}
+.tray:focus-visible{outline:3px solid var(--blush);outline-offset:3px}
+.tray .hint h2{font-size:26px}.tray .hint p{color:var(--mute);margin:6px 0 0}
+.tray svg{width:84px;height:84px;margin-bottom:10px}
+.prev{width:100%}
+.prev img,.prev video{width:100%;max-height:380px;object-fit:contain;border-radius:12px;background:#000;display:block}
+.frames{display:flex;gap:6px;margin-top:8px}.frames img{flex:1;height:64px;object-fit:cover;border-radius:6px}
+.meta{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:8px;font-size:14px;color:var(--mute)}
+.link{background:none;border:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit;padding:10px 0;min-height:44px}
+fieldset{border:0;padding:0;margin:22px 0 0}
+legend{font-weight:600;margin-bottom:8px;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.chip span{display:flex;flex-direction:column;justify-content:center;min-height:44px;padding:8px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--field);font-size:15px;line-height:1.25}
+.chip small{color:var(--mute);font-size:13px}
+.chip input:checked+span{border-color:var(--fern);background:var(--fern);color:var(--fernInk)}
+.chip input:checked+span small{color:var(--fernInk);opacity:.8}
+.chip input:focus-visible+span{outline:3px solid var(--blush);outline-offset:2px}
+label.f{display:block;font-weight:600;font-size:15px;margin:16px 0 6px}
+textarea,input[type=text],select{width:100%;font:16px/1.4 Inter,sans-serif;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink)}
+textarea{min-height:84px;resize:vertical}
+textarea:focus,input[type=text]:focus,select:focus{outline:3px solid var(--blush);outline-offset:1px;border-color:transparent}
+details{margin-top:18px;border:1.5px solid var(--line);border-radius:12px;padding:0 14px}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+details[open]{padding-bottom:14px}
+.go{margin-top:22px;width:100%;min-height:52px;border:0;border-radius:12px;background:var(--blush);color:#2a1513;font:600 17px Inter,sans-serif;cursor:pointer}
+.go:disabled{opacity:.5;cursor:not-allowed}
+.go:focus-visible,.btn:focus-visible{outline:3px solid var(--fern);outline-offset:2px}
+.note{font-size:13px;color:var(--mute);margin-top:8px}
+.out h2{font-size:32px}
+.empty{color:var(--mute);border:1.5px solid var(--line);border-radius:16px;padding:28px;margin-top:14px}
+.empty ol{margin:8px 0 0;padding-left:20px}
+.card{border:1.5px solid var(--line);border-radius:16px;padding:18px;margin-top:14px;background:var(--card)}
+.card header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.card h3{font-size:22px}
+.count{font-size:13px;color:var(--mute);white-space:nowrap}
+.count.warn{color:#c0392b}
+.body{white-space:pre-wrap;font-size:16px}
+.btn{min-height:40px;padding:6px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink);font:500 14px Inter,sans-serif;cursor:pointer;white-space:nowrap}
+.btn.done{border-color:var(--fern);background:var(--fern);color:var(--fernInk)}
+.list{list-style:none;margin:0;padding:0;counter-reset:n}
+.list li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.list li:first-child{border-top:0}
+.list li::before{counter-increment:n;content:counter(n);font-family:"DM Serif Display",serif;font-size:22px;color:var(--blush);width:1.3em;flex:none;line-height:1.1}
+.list li p{margin:0;flex:1}
+.seen{font-style:italic;color:var(--mute);margin:6px 0 0}
+.status{display:flex;align-items:center;gap:12px;margin-top:14px;color:var(--mute)}
+.bud{width:22px;height:22px;border-radius:50%;background:var(--blush);animation:p 1.2s ease-in-out infinite}
+@keyframes p{50%{transform:scale(.55);opacity:.5}}
+@media(prefers-reduced-motion:reduce){.bud{animation:none}}
+.err{border-color:#c0392b}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>Florist caption studio</h1>
+  <p>Drop a wedding photo or reel, tick what you want, and get captions and on-screen text ideas.</p>
+</div>
+
+<section class="gate hide" id="gate">
+  <h2>Enter your passcode</h2>
+  <p>You only need to do this once on this device.</p>
+  <form id="gateForm">
+    <input type="password" id="gateCode" autocomplete="current-password" aria-label="Passcode" placeholder="Passcode" required>
+    <button class="go" type="submit" id="gateGo" style="margin-top:0">Open the studio</button>
+    <p class="err hide" id="gateErr" role="alert"></p>
+  </form>
+</section>
+
+<main class="wrap hide" id="app">
+  <section>
+    <div class="tray" id="tray" tabindex="0" role="button" aria-label="Drop or choose a photo or video">
+      <div class="hint" id="hint">
+        <svg viewBox="0 0 84 84" aria-hidden="true">
+          <circle cx="42" cy="42" r="40" fill="var(--blushSoft)"/>
+          <g fill="var(--blush)"><ellipse cx="42" cy="28" rx="9" ry="13"/><ellipse cx="42" cy="28" rx="9" ry="13" transform="rotate(72 42 40)"/><ellipse cx="42" cy="28" rx="9" ry="13" transform="rotate(144 42 40)"/><ellipse cx="42" cy="28" rx="9" ry="13" transform="rotate(216 42 40)"/><ellipse cx="42" cy="28" rx="9" ry="13" transform="rotate(288 42 40)"/></g>
+          <circle cx="42" cy="40" r="7" fill="var(--fern)"/>
+        </svg>
+        <h2>Drop a photo or video</h2>
+        <p>or click to choose. Photos, or reels in MP4 or MOV.</p>
+      </div>
+      <div class="prev hide" id="prev"></div>
+      <input type="file" id="file" accept="image/*,video/*" class="hide">
+    </div>
+    <div class="meta hide" id="meta"><span id="metaText"></span><button class="link" id="clear" type="button">Remove</button></div>
+
+    <fieldset>
+      <legend>What do you want?</legend>
+      <div class="chips" id="want">
+        <label class="chip"><input type="checkbox" value="short"><span>Short caption<small>1 to 2 lines</small></span></label>
+        <label class="chip"><input type="checkbox" value="caption" checked><span>Caption<small>standard post</small></span></label>
+        <label class="chip"><input type="checkbox" value="long"><span>Long keep-reading caption<small>holds viewers on the reel</small></span></label>
+        <label class="chip"><input type="checkbox" value="hooks" checked><span>On-screen hooks<small>5 ideas</small></span></label>
+        <label class="chip"><input type="checkbox" value="onscreen"><span>Long on-screen text<small>screen-by-screen story</small></span></label>
+      </div>
+    </fieldset>
+
+    <fieldset id="angleBox">
+      <legend>Angle for the long pieces</legend>
+      <div class="chips" id="angle">
+        <label class="chip"><input type="radio" name="angle" value="teach" checked><span>Teach something</span></label>
+        <label class="chip"><input type="radio" name="angle" value="story"><span>Story behind it</span></label>
+        <label class="chip"><input type="radio" name="angle" value="bts"><span>Behind the scenes</span></label>
+        <label class="chip"><input type="radio" name="angle" value="facts"><span>Surprising flower facts</span></label>
+      </div>
+    </fieldset>
+
+    <label class="f" for="notes">Notes for this post (optional)</label>
+    <textarea id="notes" placeholder="Flowers used, colour palette, venue, season, anything true you want mentioned"></textarea>
+
+    <details id="brandBox">
+      <summary>Brand voice (saved on this device)</summary>
+      <label class="f" for="bName">Business name</label>
+      <input type="text" id="bName" placeholder="e.g. Fern and Field Florals">
+      <label class="f" for="bCity">Where you work</label>
+      <input type="text" id="bCity" placeholder="e.g. Atlanta and North Georgia">
+      <label class="f" for="bVoice">How you sound</label>
+      <textarea id="bVoice" placeholder="e.g. warm, a little romantic, never cheesy, no exclamation marks"></textarea>
+      <label class="f" for="bCta">Usual call to action</label>
+      <input type="text" id="bCta" placeholder="e.g. Booking 2027 weddings, link in bio">
+    </details>
+
+    <button class="go" id="go" type="button" disabled>Write my captions</button>
+    <p class="note" id="goNote">Add a photo or video to start.</p>
+  </section>
+
+  <section class="out" aria-live="polite">
+    <h2>Your copy</h2>
+    <p class="seen hide" id="seen"></p>
+    <div class="status hide" id="status"><div class="bud"></div><span id="statusText">Looking at your flowers...</span></div>
+    <div class="empty" id="empty">
+      <strong>How it works</strong>
+      <ol>
+        <li>Drop a photo, or a reel (we pull a few frames from it).</li>
+        <li>Tick the pieces you want and pick an angle for long ones.</li>
+        <li>Copy what you like, or hit Write again for fresh options.</li>
+      </ol>
+    </div>
+    <div id="results"></div>
+  </section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const tray=$('tray'),file=$('file'),prev=$('prev'),hint=$('hint'),meta=$('meta'),go=$('go'),results=$('results');
+let media=null; // {kind,blobs:[],duration,name,url}
+let sample=null,busy=false;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// brand voice memory
+const brandIds=['bName','bCity','bVoice','bCta'];
+try{const b=JSON.parse(localStorage.getItem('fcs-brand')||'{}');brandIds.forEach(i=>{if(b[i])$(i).value=b[i]});if(!b.bName)$('brandBox').open=true}catch(e){}
+brandIds.forEach(i=>$(i).addEventListener('input',()=>{try{const b={};brandIds.forEach(k=>b[k]=$(k).value);localStorage.setItem('fcs-brand',JSON.stringify(b))}catch(e){}}));
+
+// passcode gate: the server checks it on every call
+const getCode=()=>{try{return localStorage.getItem('fcs-code')||''}catch(e){return ''}};
+const setCode=c=>{try{c?localStorage.setItem('fcs-code',c):localStorage.removeItem('fcs-code')}catch(e){}};
+let code=getCode();
+function showGate(msg){$('app').classList.add('hide');$('gate').classList.remove('hide');$('gateErr').textContent=msg||'';$('gateErr').classList.toggle('hide',!msg);$('gateCode').focus()}
+function showApp(){$('gate').classList.add('hide');$('app').classList.remove('hide');sample=true;refresh()}
+async function api(body){
+  const r=await fetch('/api/caption',{method:'POST',headers:{'content-type':'application/json','x-passcode':code},body:JSON.stringify(body)});
+  let j={};try{j=await r.json()}catch(e){}
+  if(r.status===401){code='';setCode('');showGate('That passcode did not work. Try again.');throw {silent:true}}
+  if(!r.ok)throw {message:j.error||'Something went wrong. Try again.'};
+  return j;
+}
+$('gateForm').addEventListener('submit',async e=>{
+  e.preventDefault();const c=$('gateCode').value.trim();if(!c)return;
+  $('gateGo').disabled=true;code=c;
+  try{await api({check:true});setCode(c);showApp()}catch(err){if(!err.silent)showGate(err.message)}finally{$('gateGo').disabled=false}
+});
+if(code)showApp();else showGate();
+
+const blobToB64=b=>new Promise((r,j)=>{const f=new FileReader();f.onload=()=>r(String(f.result).split(',')[1]);f.onerror=j;f.readAsDataURL(b)});
+const toJpeg=(src,w,h)=>new Promise(r=>{const m=1024,k=Math.min(1,m/Math.max(w,h));const c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(src,0,0,c.width,c.height);c.toBlob(r,'image/jpeg',.8)});
+
+async function loadImage(f){
+  const url=URL.createObjectURL(f);const img=new Image();img.src=url;await img.decode();
+  const blob=await toJpeg(img,img.naturalWidth,img.naturalHeight);
+  return {kind:'photo',blobs:[blob],url,name:f.name};
+}
+async function loadVideo(f){
+  const url=URL.createObjectURL(f);const v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';v.src=url;v.load();
+  const wait=(ev,ms=8000)=>new Promise((r,j)=>{const t=setTimeout(()=>j(new Error('Could not read this video')),ms);v.addEventListener(ev,()=>{clearTimeout(t);r()},{once:true});v.onerror=()=>{clearTimeout(t);j(new Error('Could not read this video'))}});
+  await wait('loadedmetadata');
+  const d=v.duration||0,blobs=[];
+  for(const p of [.08,.3,.55,.8]){const s=wait('seeked');v.currentTime=d*p;await s;blobs.push(await toJpeg(v,v.videoWidth,v.videoHeight))}
+  return {kind:'video',blobs,url,name:f.name,duration:d};
+}
+async function take(f){
+  if(!f)return;
+  const isV=f.type.startsWith('video'),isI=f.type.startsWith('image');
+  if(!isV&&!isI){showErr('That file is not a photo or video.');return}
+  hint.classList.add('hide');prev.classList.remove('hide');prev.textContent='Reading file...';
+  try{media=isV?await loadVideo(f):await loadImage(f)}catch(e){media=null;prev.classList.add('hide');hint.classList.remove('hide');showErr(e.message||'Could not read that file.');refresh();return}
+  prev.innerHTML='';
+  const el=document.createElement(isV?'video':'img');el.src=media.url;if(isV){el.controls=true;el.muted=true;el.playsInline=true}else el.alt='Your upload';
+  prev.appendChild(el);
+  if(isV){const fr=document.createElement('div');fr.className='frames';media.blobs.forEach(b=>{const i=document.createElement('img');i.src=URL.createObjectURL(b);i.alt='Frame sent for analysis';fr.appendChild(i)});prev.appendChild(fr)}
+  meta.classList.remove('hide');
+  $('metaText').textContent=isV?`Reel, ${Math.round(media.duration)}s, 4 frames will be read`:'Photo';
+  if(isV){$('want').querySelector('[value=hooks]').checked=true}
+  refresh();
+}
+tray.addEventListener('click',e=>{if(e.target.tagName!=='VIDEO')file.click()});
+tray.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();file.click()}});
+file.addEventListener('change',()=>take(file.files[0]));
+['dragenter','dragover'].forEach(t=>tray.addEventListener(t,e=>{e.preventDefault();tray.classList.add('over')}));
+['dragleave','drop'].forEach(t=>tray.addEventListener(t,e=>{e.preventDefault();tray.classList.remove('over')}));
+tray.addEventListener('drop',e=>take(e.dataTransfer.files[0]));
+$('clear').addEventListener('click',()=>{media=null;file.value='';prev.innerHTML='';prev.classList.add('hide');hint.classList.remove('hide');meta.classList.add('hide');refresh()});
+document.querySelectorAll('#want input').forEach(i=>i.addEventListener('change',refresh));
+
+function wants(){return [...document.querySelectorAll('#want input:checked')].map(i=>i.value)}
+function refresh(){
+  const w=wants();
+  $('angleBox').classList.toggle('hide',!(w.includes('long')||w.includes('onscreen')));
+  let msg='';
+  if(!sample)msg='Connecting to Claude...';else if(!media)msg='Add a photo or video to start.';else if(!w.length)msg='Tick at least one thing you want.';
+  go.disabled=!!msg||busy;$('goNote').textContent=msg||'Each run gives fresh options.';
+  go.textContent=results.children.length?'Write again':'Write my captions';
+}
+
+const ANGLES={teach:'teach the viewer something useful about wedding flowers (care, seasonality, design choices, how a piece is built, budgeting tips)',story:'tell the story behind this design (the palette choice, the feel the couple wanted, how it came together) using only details given or clearly visible',bts:'take the viewer behind the scenes of the work (prep, conditioning stems, early mornings, setup at the venue)',facts:'share surprising, accurate facts about the flowers visible, like origin, meaning, season, or how they behave'};
+
+function buildPrompt(w){
+  const b={};brandIds.forEach(k=>b[k]=$(k).value.trim());
+  const angle=document.querySelector('#angle input:checked').value;
+  const parts=[];
+  if(w.includes('short'))parts.push('"short_caption": one or two lines, under 150 characters.');
+  if(w.includes('caption'))parts.push('"caption": a standard Instagram caption, 3 to 6 short lines, ending with a soft call to action.');
+  if(w.includes('long'))parts.push(`"long_caption": a long "keep reading" caption of 1,400 to 2,000 characters (hard limit 2,150). Its job is to keep people on the reel while they read so the video loops. Open with a first line that creates curiosity, use short paragraphs separated by blank lines, ${ANGLES[angle]}, deliver real value in the middle, and end with a call to action.`);
+  if(w.includes('hooks'))parts.push('"hooks": array of exactly 5 on-screen hook texts for the first 1 to 2 seconds, each under 12 words, varied styles (question, bold claim, curiosity gap, relatable, how-to).');
+  if(w.includes('onscreen'))parts.push(`"onscreen_long": array of 8 to 12 short on-screen text screens (each under 22 words) meant to be read in order over the reel, so viewers stay to read and rewatch. ${ANGLES[angle]}. Screen 1 is the hook, last screen is a call to action.`);
+  return `You write social media copy for a wedding florist.
+Business: ${b.bName||'not given'}. Area: ${b.bCity||'not given'}. Voice: ${b.bVoice||'warm, elegant, friendly, not cheesy'}. Usual call to action: ${b.bCta||'invite inquiries for their wedding date'}.
+Media: ${media.kind==='video'?`a ${Math.round(media.duration)} second reel; the images are frames from it in order`:'one photo'}.
+Notes from the florist: ${$('notes').value.trim()||'none'}.
+
+Look closely at the flowers, colours, arrangement types and setting. Name flowers only when you are confident; otherwise describe them by colour and shape. Never invent couple names, venue names, planners, or dates; use them only if given in the notes.
+Writing rules: plain, natural language. Never use em dashes or en dashes. Avoid cliches like "elevate", "unlock", "game-changer", "seamless", "breathtaking", "dreamy" overuse. At most 2 emoji per caption, none in hooks. No hashtags.
+
+Return only JSON with these keys:
+"seen": one sentence on what you see in the media.
+${parts.join('\n')}`;
+}
+
+function showErr(m){results.innerHTML=`<div class="card err"><p class="body">${esc(m)}</p></div>`;$('empty').classList.add('hide')}
+
+function copyBtn(text,label='Copy'){const b=document.createElement('button');b.className='btn';b.type='button';b.textContent=label;b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(text);b.textContent='Copied';b.classList.add('done');setTimeout(()=>{b.textContent=label;b.classList.remove('done')},1600)}catch(e){b.textContent='Select and copy'}});return b}
+function card(title,count){const c=document.createElement('div');c.className='card';c.innerHTML=`<header><h3>${esc(title)}</h3><span class="count${count&&count>2200?' warn':''}">${count?count.toLocaleString()+' / 2,200 chars':''}</span></header>`;return c}
+function textCard(title,t){const c=card(title,t.length);const p=document.createElement('p');p.className='body';p.textContent=t;c.appendChild(p);c.querySelector('header').appendChild(copyBtn(t));return c}
+function listCard(title,arr,joiner){const c=card(title);const ul=document.createElement('ol');ul.className='list';arr.forEach(t=>{const li=document.createElement('li');const p=document.createElement('p');p.textContent=t;li.append(p,copyBtn(t));ul.appendChild(li)});c.appendChild(ul);c.querySelector('header').appendChild(copyBtn(arr.join(joiner),'Copy all'));return c}
+
+const clean=s=>String(s||'').replace(/\s*[—–]\s*/g,', ').trim();
+
+go.addEventListener('click',async()=>{
+  if(busy||!media||!sample)return;
+  const w=wants();busy=true;refresh();
+  $('empty').classList.add('hide');$('status').classList.remove('hide');$('seen').classList.add('hide');
+  $('statusText').textContent=media.kind==='video'?'Watching your reel...':'Looking at your flowers...';
+  try{
+    const images=await Promise.all(media.blobs.map(blobToB64));
+    const raw=await api({prompt:buildPrompt(w),images});
+    let out;const m=(raw.text||'').match(/\{[\s\S]*\}/);out=JSON.parse(m?m[0]:raw.text);
+    results.innerHTML='';
+    if(out.seen){$('seen').textContent='What Claude saw: '+clean(out.seen);$('seen').classList.remove('hide')}
+    if(out.hooks?.length)results.appendChild(listCard('On-screen hooks',out.hooks.map(clean),'\n'));
+    if(out.short_caption)results.appendChild(textCard('Short caption',clean(out.short_caption)));
+    if(out.caption)results.appendChild(textCard('Caption',clean(out.caption)));
+    if(out.long_caption)results.appendChild(textCard('Long keep-reading caption',clean(out.long_caption)));
+    if(out.onscreen_long?.length)results.appendChild(listCard('Long on-screen text',out.onscreen_long.map(clean),'\n\n'));
+    if(!results.children.length)showErr('No copy came back. Try again.');
+  }catch(e){
+    if(e&&e.silent){results.innerHTML='';$('empty').classList.remove('hide')}
+    else showErr((e&&e.message)||'Something went wrong. Try again.');
+  }finally{busy=false;$('status').classList.add('hide');refresh()}
+});
+refresh();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
